@@ -219,7 +219,7 @@ impl PlayerController for TouchPlayerController {
                                 state.canvas_size.1 as isize - (48 + 4) - bottom,
                                 48,
                                 48,
-                            ), TouchLayoutGroup::Action))
+                            ), TouchLayoutGroup::Jump))
                             .is_some(),
                 );
                 self.state.set_shoot(

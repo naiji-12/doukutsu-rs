@@ -8,7 +8,7 @@ use crate::graphics::texture_set::TextureSet;
 
 
 #[derive(Copy, Clone)]
-pub enum TouchLayoutGroup { Move, Action, Fixed }
+pub enum TouchLayoutGroup { Move, Action, Jump, Fixed }
 
 pub fn configured_rect(settings: &Settings, canvas: (f32, f32), bounds: Rect, group: TouchLayoutGroup) -> Rect {
     let factor = settings.touch_layout_scale.clamp(0.0, 1.0) + 0.5;
@@ -16,10 +16,13 @@ pub fn configured_rect(settings: &Settings, canvas: (f32, f32), bounds: Rect, gr
     let height = ((bounds.bottom - bounds.top) as f32 * factor).round() as isize;
     let (gx, gy) = match group {
         TouchLayoutGroup::Move => (settings.touch_layout_move_x, settings.touch_layout_move_y),
-        TouchLayoutGroup::Action => (settings.touch_layout_action_x, settings.touch_layout_action_y),
+        TouchLayoutGroup::Action | TouchLayoutGroup::Jump => (settings.touch_layout_action_x, settings.touch_layout_action_y),
         TouchLayoutGroup::Fixed => (0.5, 0.5),
     };
-    let dx = ((gx.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.8).round() as isize;
+    let jump_dx = if matches!(group, TouchLayoutGroup::Jump) {
+        ((settings.touch_layout_jump_x.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.4).round() as isize
+    } else { 0 };
+    let dx = ((gx.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.8).round() as isize + jump_dx;
     let dy = ((gy.clamp(0.0, 1.0) - 0.5) * canvas.1 * 0.8).round() as isize;
     let left = bounds.left + dx + ((bounds.right - bounds.left) - width) / 2;
     let top = bounds.top + dy + ((bounds.bottom - bounds.top) - height) / 2;
@@ -137,7 +140,9 @@ impl TouchControls {
                     (canvas_size.0 - 52.0 - right + 8.0, 4.0 + 8.0 + top, 0, 3),
                     (4.0, 4.0, 1, 3),
                 ] {
-                    let group = if sprite_x == 1 { TouchLayoutGroup::Fixed } else { TouchLayoutGroup::Action };
+                    let group = if sprite_x == 1 { TouchLayoutGroup::Fixed }
+                        else if sprite_x == 3 && sprite_y == 1 { TouchLayoutGroup::Jump }
+                        else { TouchLayoutGroup::Action };
                     let dst = configured_rect(settings, canvas_size, Rect::new_size(x as isize, y as isize, 32, 32), group);
                     batch.add_rect_scaled_tinted(dst.left as f32, dst.top as f32, color, layout_scale, layout_scale,
                         &Rect::new_size(sprite_x * 32, sprite_y * 32, 32, 32));

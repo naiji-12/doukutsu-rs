@@ -48,6 +48,7 @@ enum MainMenuEntry {
     TouchMoveY,
     TouchActionX,
     TouchActionY,
+    TouchJumpX,
     TouchLayoutScale,
     Back,
 }
@@ -242,6 +243,8 @@ impl ControlsMenu {
                 MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.action_x").to_owned(), state.settings.touch_layout_action_x));
             self.main.push_entry(MainMenuEntry::TouchActionY,
                 MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.action_y").to_owned(), state.settings.touch_layout_action_y));
+            self.main.push_entry(MainMenuEntry::TouchJumpX,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.jump_x").to_owned(), state.settings.touch_layout_jump_x));
             self.main.push_entry(MainMenuEntry::TouchLayoutScale,
                 MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.scale").to_owned(), state.settings.touch_layout_scale));
         }
@@ -1013,6 +1016,8 @@ impl ControlsMenu {
                 | MenuSelectionResult::Right(id @ MainMenuEntry::TouchActionX, entry, direction)
                 | MenuSelectionResult::Left(id @ MainMenuEntry::TouchActionY, entry, direction)
                 | MenuSelectionResult::Right(id @ MainMenuEntry::TouchActionY, entry, direction)
+                | MenuSelectionResult::Left(id @ MainMenuEntry::TouchJumpX, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchJumpX, entry, direction)
                 | MenuSelectionResult::Left(id @ MainMenuEntry::TouchLayoutScale, entry, direction)
                 | MenuSelectionResult::Right(id @ MainMenuEntry::TouchLayoutScale, entry, direction) => {
                     if let MenuEntry::OptionsBar(_, value) = entry {
@@ -1022,6 +1027,7 @@ impl ControlsMenu {
                             MainMenuEntry::TouchMoveY => state.settings.touch_layout_move_y = *value,
                             MainMenuEntry::TouchActionX => state.settings.touch_layout_action_x = *value,
                             MainMenuEntry::TouchActionY => state.settings.touch_layout_action_y = *value,
+                            MainMenuEntry::TouchJumpX => state.settings.touch_layout_jump_x = *value,
                             MainMenuEntry::TouchLayoutScale => state.settings.touch_layout_scale = *value,
                             _ => {}
                         }
