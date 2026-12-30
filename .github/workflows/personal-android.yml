@@ -42,17 +42,23 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease
       - name: Sign personal build
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
+          set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.1"
-          keytool -genkeypair -noprompt -keystore ./touch-layout-personal.jks \
-            -storepass android -keypass android -alias touchlayout -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Touch Layout Personal Build, OU=Android, O=Personal, C=VE"
-          "$BUILD_TOOLS/apksigner" sign --ks ./touch-layout-personal.jks --ks-key-alias touchlayout \
-            --ks-pass pass:android --key-pass pass:android \
+          test -n "$SIGNING_KEYSTORE_BASE64"
+          test -n "$SIGNING_KEYSTORE_PASSWORD"
+          test -n "$SIGNING_KEY_ALIAS"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > ./touch-layout-persistent.p12
+          "$BUILD_TOOLS/apksigner" sign --ks ./touch-layout-persistent.p12 --ks-key-alias "$SIGNING_KEY_ALIAS" \
+            --ks-pass "pass:$SIGNING_KEYSTORE_PASSWORD" \
             --out ./doukutsu-rs-touch-layout-personal.apk \
             ./drsandroid/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose ./doukutsu-rs-touch-layout-personal.apk
-          rm -f ./touch-layout-personal.jks
+          rm -f ./touch-layout-persistent.p12
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
