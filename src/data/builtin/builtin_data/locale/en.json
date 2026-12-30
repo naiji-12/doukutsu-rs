@@ -201,6 +201,7 @@
         "action_x": "Action buttons: horizontal",
         "action_y": "Action buttons: vertical",
         "jump_x": "Jump button: horizontal offset",
+        "jump_y": "Jump button: vertical offset",
         "scale": "Touch size"
       }
     }

@@ -23,7 +23,10 @@ pub fn configured_rect(settings: &Settings, canvas: (f32, f32), bounds: Rect, gr
         ((settings.touch_layout_jump_x.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.4).round() as isize
     } else { 0 };
     let dx = ((gx.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.8).round() as isize + jump_dx;
-    let dy = ((gy.clamp(0.0, 1.0) - 0.5) * canvas.1 * 0.8).round() as isize;
+    let jump_dy = if matches!(group, TouchLayoutGroup::Jump) {
+        ((settings.touch_layout_jump_y.clamp(0.0, 1.0) - 0.5) * canvas.1 * 0.4).round() as isize
+    } else { 0 };
+    let dy = ((gy.clamp(0.0, 1.0) - 0.5) * canvas.1 * 0.8).round() as isize + jump_dy;
     let left = bounds.left + dx + ((bounds.right - bounds.left) - width) / 2;
     let top = bounds.top + dy + ((bounds.bottom - bounds.top) - height) / 2;
     Rect::new_size(left, top, width, height)
