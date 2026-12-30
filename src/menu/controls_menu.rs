@@ -44,6 +44,7 @@ enum MainMenuEntry {
     Rebind,
     Rumble,
     DisplayTouchControls,
+    RapidFire,
     TouchMoveX,
     TouchMoveY,
     TouchActionX,
@@ -236,6 +237,13 @@ impl ControlsMenu {
             );
         }
         if state.settings.touch_controls {
+            self.main.push_entry(
+                MainMenuEntry::RapidFire,
+                MenuEntry::Toggle(
+                    state.loc.t("menus.controls_menu.touch_layout.rapid_fire").to_owned(),
+                    state.settings.touch_rapid_fire,
+                ),
+            );
             self.main.push_entry(MainMenuEntry::TouchMoveX,
                 MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.move_x").to_owned(), state.settings.touch_layout_move_x));
             self.main.push_entry(MainMenuEntry::TouchMoveY,
@@ -1009,6 +1017,13 @@ impl ControlsMenu {
                         let _ = state.settings.save(ctx);
 
                         *value = state.settings.display_touch_controls;
+                    }
+                }
+                MenuSelectionResult::Selected(MainMenuEntry::RapidFire, toggle) => {
+                    if let MenuEntry::Toggle(_, value) = toggle {
+                        state.settings.touch_rapid_fire = !state.settings.touch_rapid_fire;
+                        let _ = state.settings.save(ctx);
+                        *value = state.settings.touch_rapid_fire;
                     }
                 }
                 MenuSelectionResult::Left(id @ MainMenuEntry::TouchMoveX, entry, direction)

@@ -202,6 +202,7 @@
         "action_y": "Action buttons: vertical",
         "jump_x": "Jump button: horizontal offset",
         "jump_y": "Jump button: vertical offset",
+        "rapid_fire": "Rapid fire while holding shoot",
         "scale": "Touch size"
       }
     }
