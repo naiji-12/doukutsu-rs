@@ -26,8 +26,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android packages
         run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install --package_file=drsandroid/app/packages.txt
       - name: Set up Rust for Android ABIs
