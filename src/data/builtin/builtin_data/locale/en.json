@@ -194,7 +194,14 @@
       },
       "rumble": "Rumble:",
       "reset_confirm": "Reset...",
-      "reset_confirm_menu_title": "Reset controls?"
+      "reset_confirm_menu_title": "Reset controls?",
+      "touch_layout": {
+        "move_x": "Move pad: horizontal",
+        "move_y": "Move pad: vertical",
+        "action_x": "Action buttons: horizontal",
+        "action_y": "Action buttons: vertical",
+        "scale": "Touch size"
+      }
     }
   },
   "soundtrack": {

@@ -3,7 +3,28 @@ use crate::engine_constants::EngineConstants;
 use crate::framework::context::Context;
 use crate::framework::error::GameResult;
 use crate::framework::graphics::screen_insets_scaled;
+use crate::game::settings::Settings;
 use crate::graphics::texture_set::TextureSet;
+
+
+#[derive(Copy, Clone)]
+pub enum TouchLayoutGroup { Move, Action, Fixed }
+
+pub fn configured_rect(settings: &Settings, canvas: (f32, f32), bounds: Rect, group: TouchLayoutGroup) -> Rect {
+    let factor = settings.touch_layout_scale.clamp(0.0, 1.0) + 0.5;
+    let width = ((bounds.right - bounds.left) as f32 * factor).round() as isize;
+    let height = ((bounds.bottom - bounds.top) as f32 * factor).round() as isize;
+    let (gx, gy) = match group {
+        TouchLayoutGroup::Move => (settings.touch_layout_move_x, settings.touch_layout_move_y),
+        TouchLayoutGroup::Action => (settings.touch_layout_action_x, settings.touch_layout_action_y),
+        TouchLayoutGroup::Fixed => (0.5, 0.5),
+    };
+    let dx = ((gx.clamp(0.0, 1.0) - 0.5) * canvas.0 * 0.8).round() as isize;
+    let dy = ((gy.clamp(0.0, 1.0) - 0.5) * canvas.1 * 0.8).round() as isize;
+    let left = bounds.left + dx + ((bounds.right - bounds.left) - width) / 2;
+    let top = bounds.top + dy + ((bounds.bottom - bounds.top) - height) / 2;
+    Rect::new_size(left, top, width, height)
+}
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum TouchControlType {
@@ -77,75 +98,50 @@ impl TouchControls {
         canvas_size: (f32, f32),
         scale: f32,
         constants: &EngineConstants,
+        settings: &Settings,
         texture_set: &mut TextureSet,
         ctx: &mut Context,
     ) -> GameResult {
         let color = (255, 255, 255, 160);
-
         let (left, top, right, bottom) = screen_insets_scaled(ctx, scale);
+        let layout_scale = settings.touch_layout_scale.clamp(0.0, 1.0) + 0.5;
 
         match self.control_type {
             TouchControlType::None => {}
             TouchControlType::Dialog => {
                 let batch = texture_set.get_or_load_batch(ctx, constants, "builtin/touch")?;
-                // Fast-Forward
-                batch.add_rect_tinted(
-                    canvas_size.0 - (4.0 + 48.0) + 8.0 - right,
-                    4.0 + 8.0 + top,
-                    color,
-                    &Rect::new_size(2 * 32, 3 * 32, 32, 32),
-                );
-
+                let dst = configured_rect(settings, canvas_size, Rect::new_size(
+                    (canvas_size.0 - (4.0 + 48.0) + 8.0 - right) as isize,
+                    (4.0 + 8.0 + top) as isize, 32, 32), TouchLayoutGroup::Action);
+                batch.add_rect_scaled_tinted(dst.left as f32, dst.top as f32, color, layout_scale, layout_scale,
+                    &Rect::new_size(2 * 32, 3 * 32, 32, 32));
                 batch.draw(ctx)?;
             }
             TouchControlType::Controls => {
                 let batch = texture_set.get_or_load_batch(ctx, constants, "builtin/touch")?;
-                // Movement
                 for x in 0..3 {
                     for y in 0..3 {
                         let mut icon_x = x;
-                        let icon_y = y;
-
-                        if self.interact_icon && x == 1 && y == 2 {
-                            icon_x = 3;
-                        }
-
-                        batch.add_rect_tinted(
-                            4.0 + 48.0 * x as f32 + 8.0 + left,
-                            (canvas_size.1 - 4.0 - 48.0 * 3.0) + 48.0 * y as f32 + 8.0 - bottom,
-                            color,
-                            &Rect::new_size(icon_x * 32, icon_y * 32, 32, 32),
-                        );
+                        if self.interact_icon && x == 1 && y == 2 { icon_x = 3; }
+                        let dst = configured_rect(settings, canvas_size, Rect::new_size(
+                            (4.0 + 48.0 * x as f32 + 8.0 + left) as isize,
+                            (canvas_size.1 - 4.0 - 48.0 * 3.0 + 48.0 * y as f32 + 8.0 - bottom) as isize,
+                            32, 32), TouchLayoutGroup::Move);
+                        batch.add_rect_scaled_tinted(dst.left as f32, dst.top as f32, color, layout_scale, layout_scale,
+                            &Rect::new_size(icon_x * 32, y * 32, 32, 32));
                     }
                 }
-
-                // Jump
-                batch.add_rect_tinted(
-                    canvas_size.0 - (4.0 + 48.0) + 8.0 - right,
-                    canvas_size.1 - (4.0 + 48.0) + 8.0 - bottom,
-                    color,
-                    &Rect::new_size(3 * 32, 32, 32, 32),
-                );
-
-                // Shoot
-                batch.add_rect_tinted(
-                    canvas_size.0 - (4.0 + 48.0) + 8.0 - right,
-                    canvas_size.1 - (4.0 + 48.0) * 2.0 + 8.0 - bottom,
-                    color,
-                    &Rect::new_size(3 * 32, 0, 32, 32),
-                );
-
-                // Inventory
-                batch.add_rect_tinted(
-                    canvas_size.0 - (4.0 + 48.0) + 8.0 - right,
-                    4.0 + 8.0 + top,
-                    color,
-                    &Rect::new_size(0, 3 * 32, 32, 32),
-                );
-
-                // Pause
-                batch.add_rect_tinted(4.0, 4.0, color, &Rect::new_size(32, 3 * 32, 32, 32));
-
+                for (x, y, sprite_x, sprite_y) in [
+                    (canvas_size.0 - 52.0 - right + 8.0, canvas_size.1 - 52.0 - bottom + 8.0, 3, 1),
+                    (canvas_size.0 - 52.0 - right + 8.0, canvas_size.1 - 100.0 - bottom + 8.0, 3, 0),
+                    (canvas_size.0 - 52.0 - right + 8.0, 4.0 + 8.0 + top, 0, 3),
+                    (4.0, 4.0, 1, 3),
+                ] {
+                    let group = if sprite_x == 1 { TouchLayoutGroup::Fixed } else { TouchLayoutGroup::Action };
+                    let dst = configured_rect(settings, canvas_size, Rect::new_size(x as isize, y as isize, 32, 32), group);
+                    batch.add_rect_scaled_tinted(dst.left as f32, dst.top as f32, color, layout_scale, layout_scale,
+                        &Rect::new_size(sprite_x * 32, sprite_y * 32, 32, 32));
+                }
                 batch.draw(ctx)?;
             }
         }

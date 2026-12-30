@@ -6,7 +6,7 @@ use crate::framework::error::GameResult;
 use crate::framework::graphics::screen_insets_scaled;
 use crate::game::shared_game_state::SharedGameState;
 use crate::input::player_controller::PlayerController;
-use crate::input::touch_controls::TouchControlType;
+use crate::input::touch_controls::{configured_rect, TouchControlType, TouchLayoutGroup};
 
 /// A no-op implementation of player controller.
 #[derive(Clone)]
@@ -50,12 +50,12 @@ impl PlayerController for TouchPlayerController {
                 self.state.set_jump(
                     state
                         .touch_controls
-                        .point_in(Rect::new_size(
+                        .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                             0,
                             state.canvas_size.1 as isize / 2,
                             state.canvas_size.0 as isize,
                             state.canvas_size.1 as isize / 2,
-                        ))
+                        ), TouchLayoutGroup::Action))
                         .is_some(),
                 );
 
@@ -72,7 +72,7 @@ impl PlayerController for TouchPlayerController {
                 self.state.set_inventory(
                     state
                         .touch_controls
-                        .point_in(Rect::new_size(state.canvas_size.0 as isize - 48 - right, top, 48, 48))
+                        .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(state.canvas_size.0 as isize - 48 - right, top, 48, 48), TouchLayoutGroup::Action))
                         .is_some(),
                 );
             }
@@ -90,7 +90,7 @@ impl PlayerController for TouchPlayerController {
                     self.state.left()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 2, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 2, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -99,7 +99,7 @@ impl PlayerController for TouchPlayerController {
                     self.state.up()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(48 + left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(48 + left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -108,12 +108,12 @@ impl PlayerController for TouchPlayerController {
                     self.state.right()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                                 48 * 2 + left,
                                 state.canvas_size.1 as isize - bottom - 48 * 2,
                                 48,
                                 48,
-                            ))
+                            ), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -122,7 +122,7 @@ impl PlayerController for TouchPlayerController {
                     self.state.down()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(48 + left, state.canvas_size.1 as isize - bottom - 48, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(48 + left, state.canvas_size.1 as isize - bottom - 48, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -131,14 +131,14 @@ impl PlayerController for TouchPlayerController {
                     self.state.left()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
                 self.state.set_up(
                     self.state.up()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(left, state.canvas_size.1 as isize - bottom - 48 * 3, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -147,24 +147,24 @@ impl PlayerController for TouchPlayerController {
                     self.state.right()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                                 48 * 2 + left,
                                 state.canvas_size.1 as isize - bottom - 48 * 3,
                                 48,
                                 48,
-                            ))
+                            ), TouchLayoutGroup::Move))
                             .is_some(),
                 );
                 self.state.set_up(
                     self.state.up()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                                 48 * 2 + left,
                                 state.canvas_size.1 as isize - bottom - 48 * 3,
                                 48,
                                 48,
-                            ))
+                            ), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -173,14 +173,14 @@ impl PlayerController for TouchPlayerController {
                     self.state.left()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(left, state.canvas_size.1 as isize - 48 - bottom, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(left, state.canvas_size.1 as isize - 48 - bottom, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
                 self.state.set_down(
                     self.state.down()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(left, state.canvas_size.1 as isize - 48 - bottom, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(left, state.canvas_size.1 as isize - 48 - bottom, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
@@ -189,54 +189,54 @@ impl PlayerController for TouchPlayerController {
                     self.state.right()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(48 * 2 + left, state.canvas_size.1 as isize - 48 - bottom, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(48 * 2 + left, state.canvas_size.1 as isize - 48 - bottom, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
                 self.state.set_down(
                     self.state.down()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(48 * 2 + left, state.canvas_size.1 as isize - 48 - bottom, 48, 48))
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(48 * 2 + left, state.canvas_size.1 as isize - 48 - bottom, 48, 48), TouchLayoutGroup::Move))
                             .is_some(),
                 );
 
                 self.state.set_inventory(
                     self.state.inventory()
-                        || state.touch_controls.consume_click_in(Rect::new_size(
+                        || state.touch_controls.consume_click_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                             state.canvas_size.0 as isize - 48 - right,
                             top,
                             48,
                             48,
-                        )),
+                        ), TouchLayoutGroup::Action)),
                 );
 
                 self.state.set_jump(
                     self.state.jump()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                                 state.canvas_size.0 as isize - 48 - right,
                                 state.canvas_size.1 as isize - (48 + 4) - bottom,
                                 48,
                                 48,
-                            ))
+                            ), TouchLayoutGroup::Action))
                             .is_some(),
                 );
                 self.state.set_shoot(
                     self.state.shoot()
                         || state
                             .touch_controls
-                            .point_in(Rect::new_size(
+                            .point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(
                                 state.canvas_size.0 as isize - 48 - right,
                                 state.canvas_size.1 as isize - (48 + 4) * 2 - bottom,
                                 48,
                                 48,
-                            ))
+                            ), TouchLayoutGroup::Action))
                             .is_some(),
                 );
 
                 self.state.set_pause(
-                    self.state.pause() || state.touch_controls.point_in(Rect::new_size(0, 0, 40, 40)).is_some(),
+                    self.state.pause() || state.touch_controls.point_in(configured_rect(&state.settings, state.canvas_size, Rect::new_size(0, 0, 40, 40), TouchLayoutGroup::Fixed)).is_some(),
                 );
             }
         }

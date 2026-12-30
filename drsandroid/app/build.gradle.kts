@@ -15,11 +15,11 @@ android {
     ndkVersion = "28.0.13004108"
 
     defaultConfig {
-        applicationId = "io.github.doukutsu_rs"
+        applicationId = "io.github.doukutsu_rs.touchlayout"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.0.0-touchlayout"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

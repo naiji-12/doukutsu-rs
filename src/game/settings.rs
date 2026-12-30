@@ -30,6 +30,16 @@ pub struct Settings {
     pub touch_controls: bool,
     #[serde(default = "default_true")]
     pub display_touch_controls: bool,
+    #[serde(default = "default_touch_layout_center")]
+    pub touch_layout_move_x: f32,
+    #[serde(default = "default_touch_layout_center")]
+    pub touch_layout_move_y: f32,
+    #[serde(default = "default_touch_layout_center")]
+    pub touch_layout_action_x: f32,
+    #[serde(default = "default_touch_layout_center")]
+    pub touch_layout_action_y: f32,
+    #[serde(default = "default_touch_layout_scale")]
+    pub touch_layout_scale: f32,
     pub soundtrack: String,
     #[serde(default = "default_vol")]
     pub bgm_volume: f32,
@@ -93,9 +103,12 @@ fn default_true() -> bool {
     true
 }
 
+fn default_touch_layout_center() -> f32 { 0.5 }
+fn default_touch_layout_scale() -> f32 { 0.5 }
+
 #[inline(always)]
 fn current_version() -> u32 {
-    25
+    26
 }
 
 #[inline(always)]
@@ -359,6 +372,15 @@ impl Settings {
             }
         }
 
+        if self.version == 25 {
+            self.version = 26;
+            self.touch_layout_move_x = default_touch_layout_center();
+            self.touch_layout_move_y = default_touch_layout_center();
+            self.touch_layout_action_x = default_touch_layout_center();
+            self.touch_layout_action_y = default_touch_layout_center();
+            self.touch_layout_scale = default_touch_layout_scale();
+        }
+
         if self.version != initial_version {
             log::info!("Upgraded configuration file from version {} to {}.", initial_version, self.version);
         }
@@ -446,6 +468,11 @@ impl Default for Settings {
             motion_interpolation: true,
             touch_controls: cfg!(target_os = "android"),
             display_touch_controls: true,
+            touch_layout_move_x: default_touch_layout_center(),
+            touch_layout_move_y: default_touch_layout_center(),
+            touch_layout_action_x: default_touch_layout_center(),
+            touch_layout_action_y: default_touch_layout_center(),
+            touch_layout_scale: default_touch_layout_scale(),
             soundtrack: "Organya".to_string(),
             bgm_volume: 1.0,
             sfx_volume: 1.0,

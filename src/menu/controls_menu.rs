@@ -44,6 +44,11 @@ enum MainMenuEntry {
     Rebind,
     Rumble,
     DisplayTouchControls,
+    TouchMoveX,
+    TouchMoveY,
+    TouchActionX,
+    TouchActionY,
+    TouchLayoutScale,
     Back,
 }
 
@@ -227,6 +232,18 @@ impl ControlsMenu {
                     state.settings.display_touch_controls,
                 ),
             );
+        }
+        if state.settings.touch_controls {
+            self.main.push_entry(MainMenuEntry::TouchMoveX,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.move_x").to_owned(), state.settings.touch_layout_move_x));
+            self.main.push_entry(MainMenuEntry::TouchMoveY,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.move_y").to_owned(), state.settings.touch_layout_move_y));
+            self.main.push_entry(MainMenuEntry::TouchActionX,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.action_x").to_owned(), state.settings.touch_layout_action_x));
+            self.main.push_entry(MainMenuEntry::TouchActionY,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.action_y").to_owned(), state.settings.touch_layout_action_y));
+            self.main.push_entry(MainMenuEntry::TouchLayoutScale,
+                MenuEntry::OptionsBar(state.loc.t("menus.controls_menu.touch_layout.scale").to_owned(), state.settings.touch_layout_scale));
         }
         self.main.push_entry(MainMenuEntry::Back, MenuEntry::Active(state.loc.t("common.back").to_owned()));
 
@@ -986,6 +1003,29 @@ impl ControlsMenu {
                         let _ = state.settings.save(ctx);
 
                         *value = state.settings.display_touch_controls;
+                    }
+                }
+                MenuSelectionResult::Left(MainMenuEntry::TouchMoveX, entry, direction)
+                | MenuSelectionResult::Right(MainMenuEntry::TouchMoveX, entry, direction)
+                | MenuSelectionResult::Left(MainMenuEntry::TouchMoveY, entry, direction)
+                | MenuSelectionResult::Right(MainMenuEntry::TouchMoveY, entry, direction)
+                | MenuSelectionResult::Left(MainMenuEntry::TouchActionX, entry, direction)
+                | MenuSelectionResult::Right(MainMenuEntry::TouchActionX, entry, direction)
+                | MenuSelectionResult::Left(MainMenuEntry::TouchActionY, entry, direction)
+                | MenuSelectionResult::Right(MainMenuEntry::TouchActionY, entry, direction)
+                | MenuSelectionResult::Left(MainMenuEntry::TouchLayoutScale, entry, direction)
+                | MenuSelectionResult::Right(MainMenuEntry::TouchLayoutScale, entry, direction) => {
+                    if let MenuEntry::OptionsBar(_, value) = entry {
+                        *value = (*value + direction as f32 * 0.025).clamp(0.0, 1.0);
+                        match self.main.selected {
+                            MainMenuEntry::TouchMoveX => state.settings.touch_layout_move_x = *value,
+                            MainMenuEntry::TouchMoveY => state.settings.touch_layout_move_y = *value,
+                            MainMenuEntry::TouchActionX => state.settings.touch_layout_action_x = *value,
+                            MainMenuEntry::TouchActionY => state.settings.touch_layout_action_y = *value,
+                            MainMenuEntry::TouchLayoutScale => state.settings.touch_layout_scale = *value,
+                            _ => {}
+                        }
+                        let _ = state.settings.save(ctx);
                     }
                 }
                 MenuSelectionResult::Selected(MainMenuEntry::Back, _) | MenuSelectionResult::Canceled => exit_action(),

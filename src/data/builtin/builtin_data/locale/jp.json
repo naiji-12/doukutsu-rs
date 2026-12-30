@@ -193,7 +193,14 @@
       },
       "rumble": "ランブル",
       "reset_confirm": "リセット",
-      "reset_confirm_menu_title": "ボタンをリセットしますか？"
+      "reset_confirm_menu_title": "ボタンをリセットしますか？",
+      "touch_layout": {
+        "move_x": "移動パッド：横",
+        "move_y": "移動パッド：縦",
+        "action_x": "アクションボタン：横",
+        "action_y": "アクションボタン：縦",
+        "scale": "タッチサイズ"
+      }
     }
   },
   "soundtrack": {
