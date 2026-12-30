@@ -147,6 +147,30 @@ impl TouchControls {
                     batch.add_rect_scaled_tinted(dst.left as f32, dst.top as f32, color, layout_scale, layout_scale,
                         &Rect::new_size(sprite_x * 32, sprite_y * 32, 32, 32));
                 }
+                let rapid_fire_rect = configured_rect(
+                    settings,
+                    canvas_size,
+                    Rect::new_size(
+                        (canvas_size.0 - 104.0 - right) as isize,
+                        (canvas_size.1 - 104.0 - bottom) as isize,
+                        48,
+                        48,
+                    ),
+                    TouchLayoutGroup::Action,
+                );
+                let rapid_fire_color = if settings.touch_rapid_fire {
+                    (120, 255, 140, 220)
+                } else {
+                    color
+                };
+                batch.add_rect_scaled_tinted(
+                    rapid_fire_rect.left as f32 + 8.0 * layout_scale,
+                    rapid_fire_rect.top as f32 + 8.0 * layout_scale,
+                    rapid_fire_color,
+                    layout_scale,
+                    layout_scale,
+                    &Rect::new_size(2 * 32, 2 * 32, 32, 32),
+                );
                 batch.draw(ctx)?;
             }
         }

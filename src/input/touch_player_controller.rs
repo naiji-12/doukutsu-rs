@@ -15,6 +15,7 @@ pub struct TouchPlayerController {
     old_state: KeyState,
     trigger: KeyState,
     prev_touch_len: usize,
+    rapid_fire_active: bool,
 }
 
 bitfield! {
@@ -38,7 +39,7 @@ bitfield! {
 
 impl TouchPlayerController {
     pub fn new() -> TouchPlayerController {
-        TouchPlayerController { state: KeyState(0), old_state: KeyState(0), trigger: KeyState(0), prev_touch_len: 0 }
+        TouchPlayerController { state: KeyState(0), old_state: KeyState(0), trigger: KeyState(0), prev_touch_len: 0, rapid_fire_active: false }
     }
 }
 
@@ -84,6 +85,21 @@ impl PlayerController for TouchPlayerController {
                 let bottom = 4 + bottom as isize;
                 let right = 4 + right as isize;
 
+                if state.touch_controls.consume_click_in(configured_rect(
+                    &state.settings,
+                    state.canvas_size,
+                    Rect::new_size(
+                        state.canvas_size.0 as isize - 100 - right,
+                        state.canvas_size.1 as isize - 100 - bottom,
+                        48,
+                        48,
+                    ),
+                    TouchLayoutGroup::Action,
+                )) {
+                    state.settings.touch_rapid_fire = !state.settings.touch_rapid_fire;
+                    let _ = state.settings.save(ctx);
+                }
+                self.rapid_fire_active = state.settings.touch_rapid_fire;
                 self.state.0 = 0;
                 // left
                 self.state.set_left(
@@ -248,7 +264,11 @@ impl PlayerController for TouchPlayerController {
         let mut trigger = self.state.0 ^ self.old_state.0;
         trigger &= self.state.0;
         self.old_state = self.state;
-        self.trigger = KeyState(trigger);
+        let mut trigger_state = KeyState(trigger);
+        if self.rapid_fire_active && self.state.shoot() {
+            trigger_state.set_shoot(true);
+        }
+        self.trigger = trigger_state;
     }
 
     fn move_up(&self) -> bool {

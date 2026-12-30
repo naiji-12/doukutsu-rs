@@ -42,6 +42,8 @@ pub struct Settings {
     pub touch_layout_jump_x: f32,
     #[serde(default = "default_touch_layout_scale")]
     pub touch_layout_scale: f32,
+    #[serde(default)]
+    pub touch_rapid_fire: bool,
     pub soundtrack: String,
     #[serde(default = "default_vol")]
     pub bgm_volume: f32,
@@ -110,7 +112,7 @@ fn default_touch_layout_scale() -> f32 { 0.5 }
 
 #[inline(always)]
 fn current_version() -> u32 {
-    27
+    28
 }
 
 #[inline(always)]
@@ -388,6 +390,11 @@ impl Settings {
             self.touch_layout_jump_x = default_touch_layout_center();
         }
 
+        if self.version == 27 {
+            self.version = 28;
+            self.touch_rapid_fire = false;
+        }
+
         if self.version != initial_version {
             log::info!("Upgraded configuration file from version {} to {}.", initial_version, self.version);
         }
@@ -481,6 +488,7 @@ impl Default for Settings {
             touch_layout_action_y: default_touch_layout_center(),
             touch_layout_jump_x: default_touch_layout_center(),
             touch_layout_scale: default_touch_layout_scale(),
+            touch_rapid_fire: false,
             soundtrack: "Organya".to_string(),
             bgm_volume: 1.0,
             sfx_volume: 1.0,
