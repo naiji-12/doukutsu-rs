@@ -257,6 +257,7 @@ impl Game {
                     state_ref.canvas_size,
                     state_ref.scale,
                     &state_ref.constants,
+                    &state_ref.settings,
                     &mut state_ref.texture_set,
                     ctx,
                 )?;

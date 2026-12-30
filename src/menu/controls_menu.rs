@@ -1005,19 +1005,19 @@ impl ControlsMenu {
                         *value = state.settings.display_touch_controls;
                     }
                 }
-                MenuSelectionResult::Left(MainMenuEntry::TouchMoveX, entry, direction)
-                | MenuSelectionResult::Right(MainMenuEntry::TouchMoveX, entry, direction)
-                | MenuSelectionResult::Left(MainMenuEntry::TouchMoveY, entry, direction)
-                | MenuSelectionResult::Right(MainMenuEntry::TouchMoveY, entry, direction)
-                | MenuSelectionResult::Left(MainMenuEntry::TouchActionX, entry, direction)
-                | MenuSelectionResult::Right(MainMenuEntry::TouchActionX, entry, direction)
-                | MenuSelectionResult::Left(MainMenuEntry::TouchActionY, entry, direction)
-                | MenuSelectionResult::Right(MainMenuEntry::TouchActionY, entry, direction)
-                | MenuSelectionResult::Left(MainMenuEntry::TouchLayoutScale, entry, direction)
-                | MenuSelectionResult::Right(MainMenuEntry::TouchLayoutScale, entry, direction) => {
+                MenuSelectionResult::Left(id @ MainMenuEntry::TouchMoveX, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchMoveX, entry, direction)
+                | MenuSelectionResult::Left(id @ MainMenuEntry::TouchMoveY, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchMoveY, entry, direction)
+                | MenuSelectionResult::Left(id @ MainMenuEntry::TouchActionX, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchActionX, entry, direction)
+                | MenuSelectionResult::Left(id @ MainMenuEntry::TouchActionY, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchActionY, entry, direction)
+                | MenuSelectionResult::Left(id @ MainMenuEntry::TouchLayoutScale, entry, direction)
+                | MenuSelectionResult::Right(id @ MainMenuEntry::TouchLayoutScale, entry, direction) => {
                     if let MenuEntry::OptionsBar(_, value) = entry {
                         *value = (*value + direction as f32 * 0.025).clamp(0.0, 1.0);
-                        match self.main.selected {
+                        match id {
                             MainMenuEntry::TouchMoveX => state.settings.touch_layout_move_x = *value,
                             MainMenuEntry::TouchMoveY => state.settings.touch_layout_move_y = *value,
                             MainMenuEntry::TouchActionX => state.settings.touch_layout_action_x = *value,
