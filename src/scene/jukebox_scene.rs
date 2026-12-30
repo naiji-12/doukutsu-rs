@@ -159,8 +159,9 @@ impl Scene for JukeboxScene {
 
         self.background.tick()?;
 
-        let mut song = self.selected_song as i16
-            + if self.controller.trigger_right() {
+        let mut song = self.selected_song as i16;
+        if !self.song_list.is_empty() {
+            song += if self.controller.trigger_right() {
                 1
             } else if self.controller.trigger_left() {
                 -1
@@ -172,15 +173,12 @@ impl Scene for JukeboxScene {
                 0
             };
 
-        if song < 0 {
-            song += self.song_list.len() as i16;
-        } else {
-            song %= self.song_list.len() as i16;
-        };
+            let song_count = self.song_list.len() as i16;
+            song = song.rem_euclid(song_count);
+            self.selected_song = song as u16;
+        }
 
-        self.selected_song = song as u16;
-
-        if self.controller.trigger_ok() {
+        if self.controller.trigger_ok() && !self.song_list.is_empty() {
             let song_id = state
                 .constants
                 .music_table
@@ -191,13 +189,13 @@ impl Scene for JukeboxScene {
             state.sound_manager.play_song(song_id, &state.constants, &state.settings, ctx, false)?;
         }
 
-        if self.controller.trigger_shift_left() {
+        if !self.soundtracks.is_empty() && self.controller.trigger_shift_left() {
             self.selected_soundtrack = self.selected_soundtrack.checked_sub(1).unwrap_or(self.soundtracks.len() - 1);
             state.settings.soundtrack = self.soundtracks[self.selected_soundtrack].to_id();
             state.sound_manager.reload_songs(&state.constants, &state.settings, ctx)?;
         }
 
-        if self.controller.trigger_shift_right() {
+        if !self.soundtracks.is_empty() && self.controller.trigger_shift_right() {
             self.selected_soundtrack = (self.selected_soundtrack + 1) % self.soundtracks.len();
             state.settings.soundtrack = self.soundtracks[self.selected_soundtrack].to_id();
             state.sound_manager.reload_songs(&state.constants, &state.settings, ctx)?;
@@ -222,6 +220,9 @@ impl Scene for JukeboxScene {
         let init_y = (state.canvas_size.1 / 2.0).floor() - (block_size * 2.0);
 
         let num_songs = self.song_list.len();
+        if self.soundtracks.is_empty() {
+            return Ok(());
+        }
         let mut rect = Rect { left: 0_u16, top: 0, right: 0, bottom: 0 };
 
         fn selected(mut rect: Rect<u16>, offset: u16) -> Rect<u16> {
@@ -288,6 +289,9 @@ impl Scene for JukeboxScene {
             let mut height = (block_size - buffer) as u16 - rect2.height();
 
             while width > 0 {
+                if rect.width() == 0 {
+                    break;
+                }
                 rect.right = if width >= rect.width() {
                     width = width.saturating_sub(rect.width());
                     rect.right
@@ -307,6 +311,9 @@ impl Scene for JukeboxScene {
             rect = state.constants.title.menu_left;
             rect2 = state.constants.title.menu_right;
             while height > 0 {
+                if rect.height() == 0 {
+                    break;
+                }
                 rect.bottom = if height >= rect.height() {
                     height = height.saturating_sub(rect.height());
                     rect.bottom

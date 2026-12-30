@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.doukutsu_rs.touchlayout"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.0-touchlayout"
+        versionCode = 5
+        versionName = "1.0.0-touchlayout-fix1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
