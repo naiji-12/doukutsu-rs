@@ -23,6 +23,8 @@ pub struct Settings {
     pub shader_effects: bool,
     #[serde(default)]
     pub world_zoom: u8,
+    #[serde(default = "default_world_saturation")]
+    pub world_saturation: u8,
     #[serde(default = "default_true")]
     pub light_cone: bool,
     #[serde(default = "default_true")]
@@ -112,11 +114,12 @@ fn default_true() -> bool {
 }
 
 fn default_touch_layout_center() -> f32 { 0.5 }
+fn default_world_saturation() -> u8 { 2 }
 fn default_touch_layout_scale() -> f32 { 0.5 }
 
 #[inline(always)]
 fn current_version() -> u32 {
-    30
+    31
 }
 
 #[inline(always)]
@@ -409,6 +412,11 @@ impl Settings {
             self.world_zoom = 0;
         }
 
+        if self.version == 30 {
+            self.version = 31;
+            self.world_saturation = default_world_saturation();
+        }
+
         if self.version != initial_version {
             log::info!("Upgraded configuration file from version {} to {}.", initial_version, self.version);
         }
@@ -492,6 +500,7 @@ impl Default for Settings {
             original_textures: false,
             shader_effects: false,
             world_zoom: 0,
+            world_saturation: 2,
             light_cone: true,
             subpixel_coords: true,
             motion_interpolation: true,

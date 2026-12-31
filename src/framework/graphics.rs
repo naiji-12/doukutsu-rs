@@ -118,6 +118,14 @@ pub fn set_render_scale(ctx: &mut Context, scale: f32) -> GameResult {
     Err(GameError::RenderError("Rendering backend hasn't been initialized yet.".to_string()))
 }
 
+pub fn set_world_saturation(ctx: &mut Context, saturation: f32) -> GameResult {
+    if let Some(renderer) = &mut ctx.renderer {
+        return renderer.set_world_saturation(saturation);
+    }
+
+    Err(GameError::RenderError("Rendering backend hasn't been initialized yet.".to_string()))
+}
+
 pub fn draw_rect(ctx: &mut Context, rect: Rect, color: Color) -> GameResult {
     if let Some(renderer) = &mut ctx.renderer {
         return renderer.draw_rect(rect, color);

@@ -321,6 +321,7 @@ struct RenderShader {
     position: GLuint,
     uv: GLuint,
     color: GLuint,
+    saturation: GLint,
 }
 
 impl Default for RenderShader {
@@ -335,6 +336,7 @@ impl Default for RenderShader {
             position: 0,
             uv: 0,
             color: 0,
+            saturation: 0,
         }
     }
 }
@@ -392,6 +394,7 @@ impl RenderShader {
 
             shader.texture = gl.gl.GetUniformLocation(shader.program_id, b"Texture\0".as_ptr() as _);
             shader.proj_mtx = gl.gl.GetUniformLocation(shader.program_id, b"ProjMtx\0".as_ptr() as _);
+            shader.saturation = gl.gl.GetUniformLocation(shader.program_id, b"Saturation\0".as_ptr() as _);
             shader.scale = gl.gl.GetUniformLocation(shader.program_id, b"Scale\0".as_ptr() as _) as _;
             shader.time = gl.gl.GetUniformLocation(shader.program_id, b"Time\0".as_ptr() as _) as _;
             shader.frame_offset = gl.gl.GetUniformLocation(shader.program_id, b"FrameOffset\0".as_ptr() as _) as _;
@@ -592,6 +595,7 @@ pub struct OpenGLRenderer {
     def_matrix: [[f32; 4]; 4],
     curr_matrix: [[f32; 4]; 4],
     render_scale: f32,
+    render_saturation: f32,
 }
 
 impl OpenGLRenderer {
@@ -604,6 +608,7 @@ impl OpenGLRenderer {
             def_matrix: [[0.0; 4]; 4],
             curr_matrix: [[0.0; 4]; 4],
             render_scale: 1.0,
+            render_saturation: 1.0,
         }
     }
 
@@ -913,6 +918,11 @@ impl BackendRenderer for OpenGLRenderer {
     fn set_render_scale(&mut self, scale: f32) -> GameResult {
         self.render_scale = scale.clamp(0.5, 2.0);
         self.set_render_target(None)
+    }
+
+    fn set_world_saturation(&mut self, saturation: f32) -> GameResult {
+        self.render_saturation = saturation.clamp(0.0, 2.0);
+        Ok(())
     }
 
     fn set_render_target(&mut self, texture: Option<&Box<dyn BackendTexture>>) -> GameResult {
@@ -1266,6 +1276,7 @@ impl OpenGLRenderer {
                 }
                 BackendShader::Texture => {
                     self.render_data.tex_shader.bind_attrib_pointer(gl, self.render_data.vbo)?;
+                    gl.gl.Uniform1f(self.render_data.tex_shader.saturation, self.render_saturation);
                 }
                 BackendShader::WaterFill(scale, t, frame_pos) => {
                     self.render_data.fill_water_shader.bind_attrib_pointer(gl, self.render_data.vbo)?;

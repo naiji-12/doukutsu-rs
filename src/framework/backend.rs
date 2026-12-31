@@ -67,6 +67,10 @@ pub trait BackendRenderer {
         Ok(())
     }
 
+    fn set_world_saturation(&mut self, _saturation: f32) -> GameResult {
+        Ok(())
+    }
+
     fn draw_rect(&mut self, rect: Rect, color: Color) -> GameResult;
 
     fn draw_outline_rect(&mut self, rect: Rect, line_width: usize, color: Color) -> GameResult;

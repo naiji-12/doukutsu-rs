@@ -2012,6 +2012,14 @@ impl Scene for GameScene {
             _ => 1.0,
         };
         graphics::set_render_scale(ctx, zoom)?;
+        let saturation = match state.settings.world_saturation.min(4) {
+            0 => 0.0,
+            1 => 0.5,
+            3 => 1.25,
+            4 => 1.5,
+            _ => 1.0,
+        };
+        graphics::set_world_saturation(ctx, saturation)?;
 
         let stage_textures_ref = &*self.stage_textures.deref().borrow();
         self.background.draw(state, ctx, &self.frame, stage_textures_ref, &self.stage)?;
@@ -2055,6 +2063,7 @@ impl Scene for GameScene {
         self.flash.draw(state, ctx, &self.frame)?;
 
         graphics::set_render_scale(ctx, 1.0)?;
+        graphics::set_world_saturation(ctx, 1.0)?;
 
         self.draw_black_bars(state, ctx)?;
 

@@ -56,6 +56,7 @@ enum GraphicsMenuEntry {
     WindowMode,
     LightingEffects,
     WorldZoom,
+    WorldSaturation,
     WeaponLightCone,
     ScreenShake,
     MotionInterpolation,
@@ -284,6 +285,20 @@ impl SettingsMenu {
                     state.loc.t("menus.options_menu.graphics_menu.world_zoom.480p").to_owned(),
                     state.loc.t("menus.options_menu.graphics_menu.world_zoom.720p").to_owned(),
                     state.loc.t("menus.options_menu.graphics_menu.world_zoom.1080p").to_owned(),
+                ],
+            ),
+        );
+        self.graphics.push_entry(
+            GraphicsMenuEntry::WorldSaturation,
+            MenuEntry::Options(
+                state.loc.t("menus.options_menu.graphics_menu.world_saturation.entry").to_owned(),
+                state.settings.world_saturation.min(4) as usize,
+                vec![
+                    state.loc.t("menus.options_menu.graphics_menu.world_saturation.low").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_saturation.reduced").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_saturation.normal").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_saturation.vivid").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_saturation.high").to_owned(),
                 ],
             ),
         );
@@ -815,6 +830,18 @@ impl SettingsMenu {
                             *value = ((*value as i16 + delta).rem_euclid(len as i16)) as usize;
                         }
                         state.settings.world_zoom = (*value).min(5) as u8;
+                        let _ = state.settings.save(ctx);
+                    }
+                }
+                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldSaturation, _) => {}
+                MenuSelectionResult::Right(GraphicsMenuEntry::WorldSaturation, toggle, delta)
+                | MenuSelectionResult::Left(GraphicsMenuEntry::WorldSaturation, toggle, delta) => {
+                    if let MenuEntry::Options(_, value, options) = toggle {
+                        let len = options.len();
+                        if len > 0 {
+                            *value = ((*value as i16 + delta).rem_euclid(len as i16)) as usize;
+                        }
+                        state.settings.world_saturation = (*value).min(4) as u8;
                         let _ = state.settings.save(ctx);
                     }
                 }
