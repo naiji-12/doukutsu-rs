@@ -2063,7 +2063,8 @@ impl Scene for GameScene {
         self.flash.draw(state, ctx, &self.frame)?;
 
         graphics::set_render_scale(ctx, 1.0)?;
-        graphics::set_world_saturation(ctx, 1.0)?;
+        // Keep saturation active until the rendered game canvas is presented.
+        // OpenGL presents the canvas in a final textured pass after this method.
 
         self.draw_black_bars(state, ctx)?;
 

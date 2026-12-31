@@ -821,7 +821,15 @@ impl SettingsMenu {
                         *value = state.settings.shader_effects;
                     }
                 }
-                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldZoom, _) => {}
+                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldZoom, toggle) => {
+                    if let MenuEntry::Options(_, value, options) = toggle {
+                        if !options.is_empty() {
+                            *value = (*value + 1) % options.len();
+                        }
+                        state.settings.world_zoom = (*value).min(5) as u8;
+                        let _ = state.settings.save(ctx);
+                    }
+                }
                 MenuSelectionResult::Right(GraphicsMenuEntry::WorldZoom, toggle, delta)
                 | MenuSelectionResult::Left(GraphicsMenuEntry::WorldZoom, toggle, delta) => {
                     if let MenuEntry::Options(_, value, options) = toggle {
@@ -833,7 +841,15 @@ impl SettingsMenu {
                         let _ = state.settings.save(ctx);
                     }
                 }
-                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldSaturation, _) => {}
+                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldSaturation, toggle) => {
+                    if let MenuEntry::Options(_, value, options) = toggle {
+                        if !options.is_empty() {
+                            *value = (*value + 1) % options.len();
+                        }
+                        state.settings.world_saturation = (*value).min(4) as u8;
+                        let _ = state.settings.save(ctx);
+                    }
+                }
                 MenuSelectionResult::Right(GraphicsMenuEntry::WorldSaturation, toggle, delta)
                 | MenuSelectionResult::Left(GraphicsMenuEntry::WorldSaturation, toggle, delta) => {
                     if let MenuEntry::Options(_, value, options) = toggle {

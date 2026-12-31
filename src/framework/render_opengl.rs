@@ -680,6 +680,8 @@ impl BackendRenderer for OpenGLRenderer {
                     self.render_data.surf_texture,
                     BackendShader::Texture,
                 )?;
+                // Saturation is intended for the game canvas only, not later UI frames.
+                self.render_saturation = 1.0;
             }
 
             if let Some((context, _)) = self.get_context() {
