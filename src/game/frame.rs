@@ -60,9 +60,18 @@ impl Frame {
         let height = state.canvas_size.1;
         let tile_size = state.tile_size.as_int();
 
-        // Keep the player's actual world anchor centered on the physical screen.
-        // The renderer zooms around that screen center, so camera origin follows width/2.
-        self.x = self.target_x - (width as i32 * 0x200 / 2);
+        let map_width = stage.map.width as i32 * tile_size;
+        let visible_width = width / zoom;
+        if map_width as f32 <= visible_width {
+            self.x = (map_width - width as i32) * 0x200 / 2;
+        } else {
+            let half_width = width * 0.5;
+            let edge_margin = (half_width * (1.0 - 1.0 / zoom)) as i32;
+            let min_x = (map_width - width as i32 + edge_margin * 2) * 0x200;
+            let max_x = -edge_margin * 2 * 0x200;
+            let target_x = self.target_x - (width as i32 * 0x200 / 2);
+            self.x = target_x.clamp(min_x.min(max_x), max_x.max(min_x));
+        }
 
         let map_height = stage.map.height as i32 * tile_size;
         let visible_height = height / zoom;
@@ -97,8 +106,19 @@ impl Frame {
         }
 
         let tile_size = state.tile_size.as_int();
-        let target_x = self.target_x - (width as i32 * 0x200 / 2);
-        self.x += (target_x - self.x) / self.wait;
+        let map_width = stage.map.width as i32 * tile_size;
+        let visible_width = width / zoom;
+        if map_width as f32 <= visible_width {
+            self.x = (map_width - width as i32) * 0x200 / 2;
+        } else {
+            let half_width = width * 0.5;
+            let edge_margin = (half_width * (1.0 - 1.0 / zoom)) as i32;
+            let min_x = (map_width - width as i32 + edge_margin * 2) * 0x200;
+            let max_x = -edge_margin * 2 * 0x200;
+            let target_x = self.target_x - (width as i32 * 0x200 / 2);
+            self.x += (target_x - self.x) / self.wait;
+            self.x = self.x.clamp(min_x.min(max_x), max_x.max(min_x));
+        }
 
         let map_height = stage.map.height as i32 * tile_size;
         let visible_height = height / zoom;
