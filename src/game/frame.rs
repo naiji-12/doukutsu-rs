@@ -49,11 +49,11 @@ impl Frame {
 
     pub fn immediate_update(&mut self, state: &mut SharedGameState, stage: &Stage) {
         let zoom = match state.settings.world_zoom.min(5) {
-            1 => 1.10,
-            2 => 1.20,
+            1 => 1.50,
+            2 => 1.40,
             3 => 1.30,
-            4 => 1.40,
-            5 => 1.50,
+            4 => 1.20,
+            5 => 1.10,
             _ => 1.0,
         };
         // Camera bounds must use the visible world viewport after scaling.
@@ -101,11 +101,11 @@ impl Frame {
 
     pub fn update(&mut self, state: &mut SharedGameState, stage: &Stage) {
         let zoom = match state.settings.world_zoom.min(5) {
-            1 => 1.10,
-            2 => 1.20,
+            1 => 1.50,
+            2 => 1.40,
             3 => 1.30,
-            4 => 1.40,
-            5 => 1.50,
+            4 => 1.20,
+            5 => 1.10,
             _ => 1.0,
         };
         // Camera bounds must use the visible world viewport after scaling.

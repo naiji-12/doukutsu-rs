@@ -323,11 +323,11 @@ impl GameScene {
     fn draw_black_bars(&self, state: &mut SharedGameState, ctx: &mut Context) -> GameResult {
         let (x, y) = self.frame.xy_interpolated(state.frame_time);
         let zoom = match state.settings.world_zoom.min(5) {
-            1 => 1.10,
-            2 => 1.20,
+            1 => 1.50,
+            2 => 1.40,
             3 => 1.30,
-            4 => 1.40,
-            5 => 1.50,
+            4 => 1.20,
+            5 => 1.10,
             _ => 1.0,
         };
         let canvas_w_scaled = state.canvas_size.0 as f32 * state.scale;
@@ -2013,11 +2013,11 @@ impl Scene for GameScene {
         }
 
         let zoom = match state.settings.world_zoom.min(5) {
-            1 => 1.10,
-            2 => 1.20,
+            1 => 1.50,
+            2 => 1.40,
             3 => 1.30,
-            4 => 1.40,
-            5 => 1.50,
+            4 => 1.20,
+            5 => 1.10,
             _ => 1.0,
         };
         graphics::set_render_scale(ctx, zoom)?;
