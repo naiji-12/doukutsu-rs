@@ -60,12 +60,9 @@ impl Frame {
         let height = state.canvas_size.1;
         let tile_size = state.tile_size.as_int();
 
-        // Match the GBA composition: the player sits around 31% across the world view.
-        // The world zoom is centered on the physical viewport, so invert that transform.
-        let desired_player_x = width * 0.31;
-        let center_x = width * 0.5;
-        let player_world_offset_x = (desired_player_x - center_x * (1.0 - zoom)) / zoom;
-        self.x = self.target_x - (player_world_offset_x as i32 * 0x200);
+        // Keep the player's actual world anchor centered on the physical screen.
+        // The renderer zooms around that screen center, so camera origin follows width/2.
+        self.x = self.target_x - (width as i32 * 0x200 / 2);
 
         let map_height = stage.map.height as i32 * tile_size;
         let visible_height = height / zoom;
@@ -100,10 +97,7 @@ impl Frame {
         }
 
         let tile_size = state.tile_size.as_int();
-        let desired_player_x = width * 0.31;
-        let center_x = width * 0.5;
-        let player_world_offset_x = (desired_player_x - center_x * (1.0 - zoom)) / zoom;
-        let target_x = self.target_x - (player_world_offset_x as i32 * 0x200);
+        let target_x = self.target_x - (width as i32 * 0x200 / 2);
         self.x += (target_x - self.x) / self.wait;
 
         let map_height = stage.map.height as i32 * tile_size;
