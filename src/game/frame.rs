@@ -48,9 +48,19 @@ impl Frame {
     }
 
     pub fn immediate_update(&mut self, state: &mut SharedGameState, stage: &Stage) {
-        let mut screen_width = state.canvas_size.0;
+        let zoom = match state.settings.world_zoom.min(5) {
+            1 => 1.10,
+            2 => 1.20,
+            3 => 1.30,
+            4 => 1.40,
+            5 => 1.50,
+            _ => 1.0,
+        };
+        // Camera bounds must use the visible world viewport after scaling.
+        let mut screen_width = state.canvas_size.0 / zoom;
+        let screen_height = state.canvas_size.1 / zoom;
         if state.constants.is_switch && stage.map.width <= 54 {
-            screen_width += 10.0; // hack for scrolling
+            screen_width += 10.0 / zoom; // hack for scrolling, in world-space pixels
         }
 
         let tile_size = state.tile_size.as_int();
@@ -70,16 +80,16 @@ impl Frame {
             }
         }
 
-        if (stage.map.height as usize).saturating_sub(1) * (tile_size as usize) < state.canvas_size.1 as usize {
-            self.y = -(((state.canvas_size.1 as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
+        if ((stage.map.height as f32 - 1.0) * (tile_size as f32)) < screen_height {
+            self.y = -(((screen_height as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
         } else {
-            self.y = self.target_y - (state.canvas_size.1 as i32 * 0x200 / 2);
+            self.y = self.target_y - (screen_height as i32 * 0x200 / 2);
 
             if self.y < 0 {
                 self.y = 0;
             }
 
-            let max_y = (((stage.map.height as i32 - 1) * tile_size) - state.canvas_size.1 as i32) * 0x200;
+            let max_y = (((stage.map.height as i32 - 1) * tile_size) - screen_height as i32) * 0x200;
             if self.y > max_y {
                 self.y = max_y;
             }
@@ -90,9 +100,19 @@ impl Frame {
     }
 
     pub fn update(&mut self, state: &mut SharedGameState, stage: &Stage) {
-        let mut screen_width = state.canvas_size.0;
+        let zoom = match state.settings.world_zoom.min(5) {
+            1 => 1.10,
+            2 => 1.20,
+            3 => 1.30,
+            4 => 1.40,
+            5 => 1.50,
+            _ => 1.0,
+        };
+        // Camera bounds must use the visible world viewport after scaling.
+        let mut screen_width = state.canvas_size.0 / zoom;
+        let screen_height = state.canvas_size.1 / zoom;
         if state.constants.is_switch && stage.map.width <= 54 {
-            screen_width += 10.0;
+            screen_width += 10.0 / zoom;
         }
 
         if self.wait == 0 {
@@ -117,16 +137,16 @@ impl Frame {
             }
         }
 
-        if (stage.map.height as usize).saturating_sub(1) * (tile_size as usize) < state.canvas_size.1 as usize {
-            self.y = -(((state.canvas_size.1 as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
+        if ((stage.map.height as f32 - 1.0) * (tile_size as f32)) < screen_height {
+            self.y = -(((screen_height as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
         } else {
-            self.y += (self.target_y - (state.canvas_size.1 as i32 * 0x200 / 2) - self.y) / self.wait;
+            self.y += (self.target_y - (screen_height as i32 * 0x200 / 2) - self.y) / self.wait;
 
             if self.y < 0 {
                 self.y = 0;
             }
 
-            let max_y = (((stage.map.height as i32 - 1) * tile_size) - state.canvas_size.1 as i32) * 0x200;
+            let max_y = (((stage.map.height as i32 - 1) * tile_size) - screen_height as i32) * 0x200;
             if self.y > max_y {
                 self.y = max_y;
             }
