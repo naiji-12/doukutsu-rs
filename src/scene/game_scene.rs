@@ -1489,14 +1489,13 @@ impl GameScene {
                     && (self.player1.y - self.player2.y).abs() < 200 * 0x200
                     && self.player1.control_mode != ControlMode::IronHead
                 {
-                    self.frame.target_x = (self.player1.target_x * 2 + self.player2.target_x) / 3;
-                    self.frame.target_y = self.player1.y;
-
-                    self.frame.target_x = self.frame.target_x.clamp(self.player1.x - 0x8000, self.player1.x + 0x8000);
-                    self.frame.target_y = self.player1.y;
+                    self.frame.target_x = ((self.player1.x * 2 + self.player2.x) / 3 + 8 * 0x200)
+                        .clamp(self.player1.x + 8 * 0x200 - 0x8000, self.player1.x + 8 * 0x200 + 0x8000);
+                    self.frame.target_y = self.player1.y + 12 * 0x200;
                 } else {
-                    self.frame.target_x = self.player1.target_x;
-                    self.frame.target_y = self.player1.y;
+                    // A small down/right camera bias places the player slightly above-left of center.
+                    self.frame.target_x = self.player1.x + 8 * 0x200;
+                    self.frame.target_y = self.player1.y + 12 * 0x200;
                 }
 
                 if self.player2.cond.alive() && !self.player2.cond.hidden() {
