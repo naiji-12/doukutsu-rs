@@ -1490,13 +1490,13 @@ impl GameScene {
                     && self.player1.control_mode != ControlMode::IronHead
                 {
                     self.frame.target_x = (self.player1.target_x * 2 + self.player2.target_x) / 3;
-                    self.frame.target_y = (self.player1.target_y * 2 + self.player2.target_y) / 3;
+                    self.frame.target_y = self.player1.y;
 
                     self.frame.target_x = self.frame.target_x.clamp(self.player1.x - 0x8000, self.player1.x + 0x8000);
-                    self.frame.target_y = self.frame.target_y.clamp(self.player1.y, self.player1.y);
+                    self.frame.target_y = self.player1.y;
                 } else {
                     self.frame.target_x = self.player1.target_x;
-                    self.frame.target_y = self.player1.target_y;
+                    self.frame.target_y = self.player1.y;
                 }
 
                 if self.player2.cond.alive() && !self.player2.cond.hidden() {
