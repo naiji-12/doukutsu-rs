@@ -65,8 +65,8 @@ impl Frame {
 
         let tile_size = state.tile_size.as_int();
 
-        if (stage.map.width as usize).saturating_sub(1) * (tile_size as usize) < screen_width as usize {
-            self.x = -(((screen_width as i32 - (stage.map.width as i32 - 1) * tile_size) * 0x200) / 2);
+        if (stage.map.width as usize) * (tile_size as usize) < screen_width as usize {
+            self.x = -(((screen_width as i32 - stage.map.width as i32 * tile_size) * 0x200) / 2);
         } else {
             self.x = self.target_x - (screen_width as i32 * 0x200 / 2);
 
@@ -74,14 +74,14 @@ impl Frame {
                 self.x = 0;
             }
 
-            let max_x = (((stage.map.width as i32 - 1) * tile_size) - screen_width as i32) * 0x200;
+            let max_x = ((stage.map.width as i32 * tile_size) - screen_width as i32) * 0x200;
             if self.x > max_x {
                 self.x = max_x;
             }
         }
 
-        if ((stage.map.height as f32 - 1.0) * (tile_size as f32)) < screen_height {
-            self.y = -(((screen_height as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
+        if ((stage.map.height as f32) * (tile_size as f32)) < screen_height {
+            self.y = -(((screen_height as i32 - stage.map.height as i32 * tile_size) * 0x200) / 2);
         } else {
             self.y = self.target_y - (screen_height as i32 * 0x200 / 2);
 
@@ -89,7 +89,7 @@ impl Frame {
                 self.y = 0;
             }
 
-            let max_y = (((stage.map.height as i32 - 1) * tile_size) - screen_height as i32) * 0x200;
+            let max_y = ((stage.map.height as i32 * tile_size) - screen_height as i32) * 0x200;
             if self.y > max_y {
                 self.y = max_y;
             }
@@ -122,8 +122,8 @@ impl Frame {
 
         let tile_size = state.tile_size.as_int();
 
-        if (stage.map.width as usize).saturating_sub(1) * (tile_size as usize) < screen_width as usize {
-            self.x = -(((screen_width as i32 - (stage.map.width as i32 - 1) * tile_size) * 0x200) / 2);
+        if (stage.map.width as usize) * (tile_size as usize) < screen_width as usize {
+            self.x = -(((screen_width as i32 - stage.map.width as i32 * tile_size) * 0x200) / 2);
         } else {
             self.x += (self.target_x - (screen_width as i32 * 0x200 / 2) - self.x) / self.wait;
 
@@ -131,14 +131,14 @@ impl Frame {
                 self.x = 0;
             }
 
-            let max_x = (((stage.map.width as i32 - 1) * tile_size) - screen_width as i32) * 0x200;
+            let max_x = ((stage.map.width as i32 * tile_size) - screen_width as i32) * 0x200;
             if self.x > max_x {
                 self.x = max_x;
             }
         }
 
-        if ((stage.map.height as f32 - 1.0) * (tile_size as f32)) < screen_height {
-            self.y = -(((screen_height as i32 - (stage.map.height as i32 - 1) * tile_size) * 0x200) / 2);
+        if ((stage.map.height as f32) * (tile_size as f32)) < screen_height {
+            self.y = -(((screen_height as i32 - stage.map.height as i32 * tile_size) * 0x200) / 2);
         } else {
             self.y += (self.target_y - (screen_height as i32 * 0x200 / 2) - self.y) / self.wait;
 
@@ -146,7 +146,7 @@ impl Frame {
                 self.y = 0;
             }
 
-            let max_y = (((stage.map.height as i32 - 1) * tile_size) - screen_height as i32) * 0x200;
+            let max_y = ((stage.map.height as i32 * tile_size) - screen_height as i32) * 0x200;
             if self.y > max_y {
                 self.y = max_y;
             }
