@@ -1483,20 +1483,9 @@ impl GameScene {
 
         match self.frame.update_target {
             UpdateTarget::Player => {
-                if self.player2.cond.alive()
-                    && !self.player2.cond.hidden()
-                    && (self.player1.x - self.player2.x).abs() < 240 * 0x200
-                    && (self.player1.y - self.player2.y).abs() < 200 * 0x200
-                    && self.player1.control_mode != ControlMode::IronHead
-                {
-                    self.frame.target_x = ((self.player1.x * 2 + self.player2.x) / 3 + 8 * 0x200)
-                        .clamp(self.player1.x + 8 * 0x200 - 0x8000, self.player1.x + 8 * 0x200 + 0x8000);
-                    self.frame.target_y = self.player1.y + 12 * 0x200;
-                } else {
-                    // A small down/right camera bias places the player slightly above-left of center.
-                    self.frame.target_x = self.player1.x + 8 * 0x200;
-                    self.frame.target_y = self.player1.y + 12 * 0x200;
-                }
+                // Keep the primary player at the center of the zoomed camera viewport.
+                self.frame.target_x = self.player1.x;
+                self.frame.target_y = self.player1.y;
 
                 if self.player2.cond.alive() && !self.player2.cond.hidden() {
                     if self.player2.x + 0x1000 < self.frame.x
