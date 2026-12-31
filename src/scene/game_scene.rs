@@ -1483,17 +1483,9 @@ impl GameScene {
 
         match self.frame.update_target {
             UpdateTarget::Player => {
-                // Keep the player centered; compensate for the feet-based vertical anchor.
+                // Track the player's world position; Frame handles screen-centered zoom.
                 self.frame.target_x = self.player1.x;
-                let zoom = match state.settings.world_zoom.min(5) {
-                    1 => 1.50,
-                    2 => 1.40,
-                    3 => 1.30,
-                    4 => 1.20,
-                    5 => 1.10,
-                    _ => 1.0,
-                };
-                self.frame.target_y = self.player1.y + (24.0 * 0x200 as f32 / zoom) as i32;
+                self.frame.target_y = self.player1.y;
 
                 if self.player2.cond.alive() && !self.player2.cond.hidden() {
                     if self.player2.x + 0x1000 < self.frame.x
