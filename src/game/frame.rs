@@ -56,23 +56,28 @@ impl Frame {
             5 => 1.10,
             _ => 1.0,
         };
-        // Camera bounds must use the visible world viewport after scaling.
-        let mut screen_width = state.canvas_size.0 / zoom;
-        let screen_height = state.canvas_size.1 / zoom;
-        if state.constants.is_switch && stage.map.width <= 54 {
-            screen_width += 10.0 / zoom; // hack for scrolling, in world-space pixels
-        }
-
+        let width = state.canvas_size.0;
+        let height = state.canvas_size.1;
         let tile_size = state.tile_size.as_int();
 
-        self.x = self.target_x - (screen_width as i32 * 0x200 / 2);
+        // Match the GBA composition: the player sits around 31% across the world view.
+        // The world zoom is centered on the physical viewport, so invert that transform.
+        let desired_player_x = width * 0.31;
+        let center_x = width * 0.5;
+        let player_world_offset_x = (desired_player_x - center_x * (1.0 - zoom)) / zoom;
+        self.x = self.target_x - (player_world_offset_x as i32 * 0x200);
+
         let map_height = stage.map.height as i32 * tile_size;
-        let viewport_height = screen_height as i32;
-        if map_height <= viewport_height {
-            self.y = -((viewport_height - map_height) * 0x200 / 2);
+        let visible_height = height / zoom;
+        if map_height as f32 <= visible_height {
+            self.y = (map_height - height as i32) * 0x200 / 2;
         } else {
-            let max_y = (map_height - viewport_height) * 0x200;
-            self.y = (self.target_y - viewport_height * 0x200 / 2).clamp(0, max_y);
+            let half_height = height * 0.5;
+            let top_margin = (half_height * (1.0 - 1.0 / zoom)) as i32;
+            let min_y = -top_margin * 0x200;
+            let max_y = (map_height as f32 - half_height * (1.0 + 1.0 / zoom)) as i32 * 0x200;
+            let target_y = self.target_y - (height as i32 * 0x200 / 2);
+            self.y = target_y.clamp(min_y, max_y.max(min_y));
         }
 
         self.prev_x = self.x;
@@ -88,30 +93,31 @@ impl Frame {
             5 => 1.10,
             _ => 1.0,
         };
-        // Camera bounds must use the visible world viewport after scaling.
-        let mut screen_width = state.canvas_size.0 / zoom;
-        let screen_height = state.canvas_size.1 / zoom;
-        if state.constants.is_switch && stage.map.width <= 54 {
-            screen_width += 10.0 / zoom;
-        }
-
+        let width = state.canvas_size.0;
+        let height = state.canvas_size.1;
         if self.wait == 0 {
-            // prevent zero division
             self.wait = 1;
         }
 
         let tile_size = state.tile_size.as_int();
+        let desired_player_x = width * 0.31;
+        let center_x = width * 0.5;
+        let player_world_offset_x = (desired_player_x - center_x * (1.0 - zoom)) / zoom;
+        let target_x = self.target_x - (player_world_offset_x as i32 * 0x200);
+        self.x += (target_x - self.x) / self.wait;
 
-        self.x += (self.target_x - (screen_width as i32 * 0x200 / 2) - self.x) / self.wait;
         let map_height = stage.map.height as i32 * tile_size;
-        let viewport_height = screen_height as i32;
-        if map_height <= viewport_height {
-            self.y = -((viewport_height - map_height) * 0x200 / 2);
+        let visible_height = height / zoom;
+        if map_height as f32 <= visible_height {
+            self.y = (map_height - height as i32) * 0x200 / 2;
         } else {
-            let max_y = (map_height - viewport_height) * 0x200;
-            let target_y = self.target_y - viewport_height * 0x200 / 2;
+            let half_height = height * 0.5;
+            let top_margin = (half_height * (1.0 - 1.0 / zoom)) as i32;
+            let min_y = -top_margin * 0x200;
+            let max_y = (map_height as f32 - half_height * (1.0 + 1.0 / zoom)) as i32 * 0x200;
+            let target_y = self.target_y - (height as i32 * 0x200 / 2);
             self.y += (target_y - self.y) / self.wait;
-            self.y = self.y.clamp(0, max_y);
+            self.y = self.y.clamp(min_y, max_y.max(min_y));
         }
 
         let intensity = state.settings.screen_shake_intensity.to_val();
