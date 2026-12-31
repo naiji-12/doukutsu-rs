@@ -66,7 +66,14 @@ impl Frame {
         let tile_size = state.tile_size.as_int();
 
         self.x = self.target_x - (screen_width as i32 * 0x200 / 2);
-        self.y = self.target_y - (screen_height as i32 * 0x200 / 2);
+        let map_height = stage.map.height as i32 * tile_size;
+        let viewport_height = screen_height as i32;
+        if map_height <= viewport_height {
+            self.y = -((viewport_height - map_height) * 0x200 / 2);
+        } else {
+            let max_y = (map_height - viewport_height) * 0x200;
+            self.y = (self.target_y - viewport_height * 0x200 / 2).clamp(0, max_y);
+        }
 
         self.prev_x = self.x;
         self.prev_y = self.y;
@@ -96,7 +103,16 @@ impl Frame {
         let tile_size = state.tile_size.as_int();
 
         self.x += (self.target_x - (screen_width as i32 * 0x200 / 2) - self.x) / self.wait;
-        self.y += (self.target_y - (screen_height as i32 * 0x200 / 2) - self.y) / self.wait;
+        let map_height = stage.map.height as i32 * tile_size;
+        let viewport_height = screen_height as i32;
+        if map_height <= viewport_height {
+            self.y = -((viewport_height - map_height) * 0x200 / 2);
+        } else {
+            let max_y = (map_height - viewport_height) * 0x200;
+            let target_y = self.target_y - viewport_height * 0x200 / 2;
+            self.y += (target_y - self.y) / self.wait;
+            self.y = self.y.clamp(0, max_y);
+        }
 
         let intensity = state.settings.screen_shake_intensity.to_val();
 
