@@ -1493,7 +1493,7 @@ impl GameScene {
                     5 => 1.10,
                     _ => 1.0,
                 };
-                self.frame.target_y = self.player1.y + (8.0 * 0x200 as f32 / zoom) as i32;
+                self.frame.target_y = self.player1.y + (12.0 * 0x200 as f32 / zoom) as i32;
 
                 if self.player2.cond.alive() && !self.player2.cond.hidden() {
                     if self.player2.x + 0x1000 < self.frame.x
