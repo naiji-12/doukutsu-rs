@@ -2003,6 +2003,16 @@ impl Scene for GameScene {
             self.set_ironhead_clip(state, ctx)?;
         }
 
+        let zoom = match state.settings.world_zoom.min(5) {
+            1 => 1.10,
+            2 => 1.20,
+            3 => 1.30,
+            4 => 1.40,
+            5 => 1.50,
+            _ => 1.0,
+        };
+        graphics::set_render_scale(ctx, zoom)?;
+
         let stage_textures_ref = &*self.stage_textures.deref().borrow();
         self.background.draw(state, ctx, &self.frame, stage_textures_ref, &self.stage)?;
         self.tilemap.draw(state, ctx, &self.frame, TileLayer::Background, stage_textures_ref, &self.stage)?;
@@ -2043,6 +2053,8 @@ impl Scene for GameScene {
             self.draw_light_map(state, ctx)?;
         }
         self.flash.draw(state, ctx, &self.frame)?;
+
+        graphics::set_render_scale(ctx, 1.0)?;
 
         self.draw_black_bars(state, ctx)?;
 

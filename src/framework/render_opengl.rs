@@ -591,6 +591,7 @@ pub struct OpenGLRenderer {
     context_active: Arc<RefCell<bool>>,
     def_matrix: [[f32; 4]; 4],
     curr_matrix: [[f32; 4]; 4],
+    render_scale: f32,
 }
 
 impl OpenGLRenderer {
@@ -602,6 +603,7 @@ impl OpenGLRenderer {
             context_active: Arc::new(RefCell::new(true)),
             def_matrix: [[0.0; 4]; 4],
             curr_matrix: [[0.0; 4]; 4],
+            render_scale: 1.0,
         }
     }
 
@@ -908,6 +910,11 @@ impl BackendRenderer for OpenGLRenderer {
         }
     }
 
+    fn set_render_scale(&mut self, scale: f32) -> GameResult {
+        self.render_scale = scale.clamp(0.5, 2.0);
+        self.set_render_target(None)
+    }
+
     fn set_render_target(&mut self, texture: Option<&Box<dyn BackendTexture>>) -> GameResult {
         if let Some((_, gl)) = self.get_context() {
             unsafe {
@@ -951,6 +958,14 @@ impl BackendRenderer for OpenGLRenderer {
                     gl.gl.Viewport(0, 0, gl_texture.width as _, gl_texture.height as _);
                 } else {
                     self.curr_matrix = self.def_matrix;
+                    if (self.render_scale - 1.0).abs() > f32::EPSILON {
+                        let width = 2.0 / self.def_matrix[0][0];
+                        let height = -2.0 / self.def_matrix[1][1];
+                        self.curr_matrix[0][0] *= self.render_scale;
+                        self.curr_matrix[1][1] *= self.render_scale;
+                        self.curr_matrix[3][0] += self.def_matrix[0][0] * (1.0 - self.render_scale) * width * 0.5;
+                        self.curr_matrix[3][1] += self.def_matrix[1][1] * (1.0 - self.render_scale) * height * 0.5;
+                    }
 
                     gl.gl.UseProgram(self.render_data.fill_shader.program_id);
                     gl.gl.UniformMatrix4fv(

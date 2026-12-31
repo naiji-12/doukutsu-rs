@@ -110,6 +110,14 @@ pub fn set_blend_mode(ctx: &mut Context, blend: BlendMode) -> GameResult {
     Err(GameError::RenderError("Rendering backend hasn't been initialized yet.".to_string()))
 }
 
+pub fn set_render_scale(ctx: &mut Context, scale: f32) -> GameResult {
+    if let Some(renderer) = &mut ctx.renderer {
+        return renderer.set_render_scale(scale);
+    }
+
+    Err(GameError::RenderError("Rendering backend hasn't been initialized yet.".to_string()))
+}
+
 pub fn draw_rect(ctx: &mut Context, rect: Rect, color: Color) -> GameResult {
     if let Some(renderer) = &mut ctx.renderer {
         return renderer.draw_rect(rect, color);

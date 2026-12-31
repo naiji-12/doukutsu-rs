@@ -21,6 +21,8 @@ pub struct Settings {
     pub seasonal_textures: bool,
     pub original_textures: bool,
     pub shader_effects: bool,
+    #[serde(default)]
+    pub world_zoom: u8,
     #[serde(default = "default_true")]
     pub light_cone: bool,
     #[serde(default = "default_true")]
@@ -114,7 +116,7 @@ fn default_touch_layout_scale() -> f32 { 0.5 }
 
 #[inline(always)]
 fn current_version() -> u32 {
-    29
+    30
 }
 
 #[inline(always)]
@@ -402,6 +404,11 @@ impl Settings {
             self.touch_layout_jump_y = default_touch_layout_center();
         }
 
+        if self.version == 29 {
+            self.version = 30;
+            self.world_zoom = 0;
+        }
+
         if self.version != initial_version {
             log::info!("Upgraded configuration file from version {} to {}.", initial_version, self.version);
         }
@@ -484,6 +491,7 @@ impl Default for Settings {
             seasonal_textures: true,
             original_textures: false,
             shader_effects: false,
+            world_zoom: 0,
             light_cone: true,
             subpixel_coords: true,
             motion_interpolation: true,

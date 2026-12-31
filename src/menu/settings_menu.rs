@@ -55,6 +55,7 @@ enum GraphicsMenuEntry {
     VSyncMode,
     WindowMode,
     LightingEffects,
+    WorldZoom,
     WeaponLightCone,
     ScreenShake,
     MotionInterpolation,
@@ -269,6 +270,21 @@ impl SettingsMenu {
             MenuEntry::Toggle(
                 state.loc.t("menus.options_menu.graphics_menu.lighting_effects").to_owned(),
                 state.settings.shader_effects,
+            ),
+        );
+        self.graphics.push_entry(
+            GraphicsMenuEntry::WorldZoom,
+            MenuEntry::Options(
+                state.loc.t("menus.options_menu.graphics_menu.world_zoom.entry").to_owned(),
+                state.settings.world_zoom.min(5) as usize,
+                vec![
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.original").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.240p").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.360p").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.480p").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.720p").to_owned(),
+                    state.loc.t("menus.options_menu.graphics_menu.world_zoom.1080p").to_owned(),
+                ],
             ),
         );
         self.graphics.push_entry(
@@ -788,6 +804,18 @@ impl SettingsMenu {
                         let _ = state.settings.save(ctx);
 
                         *value = state.settings.shader_effects;
+                    }
+                }
+                MenuSelectionResult::Selected(GraphicsMenuEntry::WorldZoom, _) => {}
+                MenuSelectionResult::Right(GraphicsMenuEntry::WorldZoom, toggle, delta)
+                | MenuSelectionResult::Left(GraphicsMenuEntry::WorldZoom, toggle, delta) => {
+                    if let MenuEntry::Options(_, value, options) = toggle {
+                        let len = options.len();
+                        if len > 0 {
+                            *value = ((*value as i16 + delta).rem_euclid(len as i16)) as usize;
+                        }
+                        state.settings.world_zoom = (*value).min(5) as u8;
+                        let _ = state.settings.save(ctx);
                     }
                 }
                 MenuSelectionResult::Selected(GraphicsMenuEntry::WeaponLightCone, toggle) => {

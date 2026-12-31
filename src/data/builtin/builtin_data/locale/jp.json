@@ -97,6 +97,15 @@
           "vrr_2x_desc": "Uses (G-/Free)Sync if available.",
           "vrr_3x": "Variable Refresh Rate (3x)",
           "vrr_3x_desc": "Uses (G-/Free)Sync if available."
+        },
+        "world_zoom": {
+          "entry": "ワールド表示倍率:",
+          "original": "オリジナル",
+          "240p": "240p",
+          "360p": "360p",
+          "480p": "480p",
+          "720p": "720p",
+          "1080p": "1080p"
         }
       },
       "sound": "サウンド",

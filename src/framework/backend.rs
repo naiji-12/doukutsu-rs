@@ -63,6 +63,10 @@ pub trait BackendRenderer {
 
     fn set_render_target(&mut self, texture: Option<&Box<dyn BackendTexture>>) -> GameResult;
 
+    fn set_render_scale(&mut self, _scale: f32) -> GameResult {
+        Ok(())
+    }
+
     fn draw_rect(&mut self, rect: Rect, color: Color) -> GameResult;
 
     fn draw_outline_rect(&mut self, rect: Rect, line_width: usize, color: Color) -> GameResult;
