@@ -178,12 +178,51 @@ impl Scene for JukeboxScene {
             self.selected_song = song as u16;
         }
 
-        if self.controller.trigger_ok() && !self.song_list.is_empty() {
+        let canvas = state.canvas_size;
+        let init_x = (canvas.0 / 2.0).floor() - 138.0;
+        let init_y = (canvas.1 / 2.0).floor() - 64.0;
+        let touch_enabled = state.settings.touch_controls;
+        let mut touch_play_song = None;
+
+        if touch_enabled {
+            if state.touch_controls.consume_click_in(Rect::new_size(init_x as isize - 20, 4, 56, 48)) {
+                self.selected_soundtrack = self.selected_soundtrack.checked_sub(1).unwrap_or(self.soundtracks.len().saturating_sub(1));
+                if let Some(soundtrack) = self.soundtracks.get(self.selected_soundtrack) {
+                    state.settings.soundtrack = soundtrack.to_id();
+                    state.sound_manager.reload_songs(&state.constants, &state.settings, ctx)?;
+                }
+            } else if state.touch_controls.consume_click_in(Rect::new_size(canvas.0 as isize - init_x as isize - 36, 4, 56, 48)) {
+                if !self.soundtracks.is_empty() {
+                    self.selected_soundtrack = (self.selected_soundtrack + 1) % self.soundtracks.len();
+                    state.settings.soundtrack = self.soundtracks[self.selected_soundtrack].to_id();
+                    state.sound_manager.reload_songs(&state.constants, &state.settings, ctx)?;
+                }
+            }
+
+            for index in 0..self.song_list.len() {
+                let x = init_x as isize + (index % 8) as isize * 36 - 4;
+                let y = init_y as isize + (index / 8) as isize * 36 - 4;
+                if state.touch_controls.consume_click_in(Rect::new_size(x, y, 28, 28)) {
+                    self.selected_song = index as u16;
+                    touch_play_song = Some(index);
+                    break;
+                }
+            }
+
+            let back_rect = Rect::new_size((canvas.0 / 2.0 - 112.0) as isize, canvas.1 as isize - 40, 224, 36);
+            if state.touch_controls.consume_click_in(back_rect) {
+                state.settings.pause_on_focus_loss = self.previous_pause_on_focus_loss_setting;
+                state.next_scene = Some(Box::new(TitleScene::new()));
+            }
+        }
+
+        let selected_index = touch_play_song.unwrap_or(song as usize);
+        if (self.controller.trigger_ok() || touch_play_song.is_some()) && !self.song_list.is_empty() {
             let song_id = state
                 .constants
                 .music_table
                 .iter()
-                .position(|song_comp| song_comp == &self.song_list[song as usize])
+                .position(|song_comp| song_comp == &self.song_list[selected_index])
                 .unwrap_or(0);
 
             state.sound_manager.play_song(song_id, &state.constants, &state.settings, ctx, false)?;
@@ -203,10 +242,11 @@ impl Scene for JukeboxScene {
 
         if self.controller.trigger_back() {
             state.settings.pause_on_focus_loss = self.previous_pause_on_focus_loss_setting;
+            state.sound_manager.play_song(0, &state.constants, &state.settings, ctx, false)?;
             state.next_scene = Some(Box::new(TitleScene::new()));
         }
 
-        // todo Touch controls
+        // Touch input is handled above for track selection, soundtrack changes and returning to title.
 
         Ok(())
     }
@@ -384,6 +424,19 @@ impl Scene for JukeboxScene {
             batch.add_rect(state.canvas_size.0 - init_x - next_rect.width() as f32, 15.0, &next_rect);
 
             batch.draw(ctx)?;
+        }
+
+        if state.settings.touch_controls {
+            let back_rect = Rect::new_size((state.canvas_size.0 / 2.0 - 112.0) as isize, state.canvas_size.1 as isize - 40, 224, 36);
+            let button = state.texture_set.get_or_load_batch(ctx, &state.constants, "ui")?;
+            button.add_rect(back_rect.left as f32, back_rect.top as f32, &state.constants.title.menu_left_top);
+            button.draw(ctx)?;
+            state.font.builder().center(state.canvas_size.0 / 2.0).y(state.canvas_size.1 - 15.0).shadow(true).draw(
+                "BACK TO TITLE",
+                ctx,
+                &state.constants,
+                &mut state.texture_set,
+            )?;
         }
 
         Ok(())
