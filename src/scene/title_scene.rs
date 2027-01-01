@@ -227,7 +227,7 @@ impl Scene for TitleScene {
                 .push_entry(MainMenuEntry::Editor, MenuEntry::Active(state.loc.t("menus.main_menu.editor").to_owned()));
         }
 
-        if state.constants.is_switch {
+        if state.constants.is_switch || state.constants.is_cs_plus {
             self.main_menu.push_entry(
                 MainMenuEntry::Jukebox,
                 MenuEntry::Active(state.loc.t("menus.main_menu.jukebox").to_owned()),
